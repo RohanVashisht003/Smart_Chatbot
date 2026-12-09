@@ -1,0 +1,23 @@
+# Environment variables & secrets (IMPORTANT: contains your Cloudflare keys)
+.env
+.streamlit/secrets.toml
+
+# Virtual environments
+myenv/
+venv/
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Local agent / editor folders
+.agents/
+.claude/
+.vscode/
+.idea/
+
+# macOS system files
+.DS_Store
