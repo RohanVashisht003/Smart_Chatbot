@@ -12,7 +12,24 @@ load_dotenv()
 api_token = os.getenv("CLOUDFLARE_API_TOKEN")
 account_id = os.getenv("CLOUDFLARE_ACCOUNT_ID")
 
-llm = ChatOpenAI(
+class CloudflareChatOpenAI(ChatOpenAI):
+    """Coerce numeric delta content from Cloudflare Workers AI streams to str."""
+
+    def _convert_chunk_to_generation_chunk(
+        self, chunk, default_chunk_class, base_generation_info
+    ):
+        for choice in chunk.get("choices", []):
+            delta = choice.get("delta")
+            if isinstance(delta, dict):
+                content = delta.get("content")
+                if content is not None and not isinstance(content, (str, list)):
+                    delta["content"] = str(content)
+        return super()._convert_chunk_to_generation_chunk(
+            chunk, default_chunk_class, base_generation_info
+        )
+
+
+llm = CloudflareChatOpenAI(
     model="@cf/meta/llama-3.1-8b-instruct-fast",
     api_key=api_token,
     base_url=f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1",
